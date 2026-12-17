@@ -4,8 +4,8 @@ library(tidyr)
 
 setwd("../path/to/output_minimo/doc_all_tsv/")
 
-classif_DOC <- read.csv("/required/chem_dictionary_11DEC26.csv")
-Pro_cells_N <- readRDS("/required/Pro_cells.rds")
+classif_DOC <- read.csv("../required/chem_dictionary_11DEC26.csv")
+Pro_cells_N <- readRDS("../required/Pro_cells.rds")
 
 mets_SL <- classif_DOC$met_id[classif_DOC$chem_classif == "SL"]
 mets_SR <- classif_DOC$met_id[classif_DOC$chem_classif == "SR"]
