@@ -20,9 +20,9 @@ The Ocean plays a significant role in the global carbon cycle where marine micro
 
 The workflow has seven stages: 
 
-(1) Six GSMs are built: the uninfected MED4 phenotype and five virocell P-HM2 variants under increasing CP12-mediated carbon blockage. They are deposited within this repository in the directory 01_networks, but you can use the script mk_virocells.py to generate them yourself.
+(1) Six GSMs are built: the uninfected MED4 phenotype and five virocell P-HM2 variants under increasing CP12-mediated carbon blockage. They are deposited within this repository, but you can use the script mk_virocells.py to generate them yourself.
 
-(2) Each GSM is perturbed by forcing one of 600+ metabolites at a time to leak into the environment with reversible exchange reactions, generating 3,700+ SBML files. These resources are deposited within this repository in the directory 01_networks/leaks, but you can use the script pipe_and_leak.py to generate them yourself.
+(2) Each GSM is perturbed by forcing one of 600+ metabolites at a time to leak into the environment with reversible exchange reactions, generating 3,700+ SBML files. These resources are deposited within this repository in the directory networks/leaks, but you can use the script pipe_and_leak.py to generate them yourself.
 
 (3) The metabolic niche of each model is enumerated as a V-representation defined by (i) the subset of exchange reactions that can interact with Nemo-Pisces and biomass, and (ii) that same subset plus the exchange reaction artificially generated in step (2), referred to as the "auxiliary flux" by that tool (see https://gitlab.univ-nantes.fr/aregimbeau/metabolic-niche for installation).
 
@@ -30,11 +30,11 @@ The workflow has seven stages:
 
 (5) Regular and auxiliary niches are coupled to Nemo-PISCES via minimo.py (see DOI:10.5281/zenodo.15047395 for installation), projecting growth and metabolite fluxes across the global ocean with a resolution of 1° × 1° × 31 depth layers × 12 months. This step generates about 1 Tb of data.
 
-(6) Ocean-wide projections were plotted applying a pseudo-log transformation on the metabolite fluxes after normalizing them by growth. Given the high-dimensionality of the dataset at this point, we provide as examples "Guanosine" and "Free_fatty_acids" that can be visualized with the Jupyter notebook deposited in 02_metabolites.tar.
+(6) Ocean-wide projections were plotted applying a pseudo-log transformation on the metabolite fluxes after normalizing them by growth. Given the high-dimensionality of the dataset at this point, we provide as examples "Guanosine" and "Free_fatty_acids" that can be visualized with the Jupyter notebook deposited in metabolites.tar.
 
 (7) Fluxes are extracted monthly for 5 m, 55 m, and 105 m depth in tsv format, converted to Gt C yr⁻¹ and summed per DOC fraction, according to their chemical classification (Tables S3 and S4). The output of this step is provided in Table S5, but you can use the script DOC_allMonths.R to generate it yourself. Consider allocating 256 Gb RAM to do so. 
 
-### Note on scale and reproducibility
+#### Note on scale and reproducibility
 
 The full pipeline operates on 3,200+ input SBML files, produces 1 Tb of intermediate output and at some point requires up to 256 Gb RAM. No reduced or synthetic dataset is provided, because the analysis is only meaningful when run across the complete ensemble of models and metabolite perturbations; single-model or single-metabolite runs are not representative of the results reported in the manuscript. Reproducing the full workflow therefore requires substantial computational and storage resources, although it is doable with the scripts and datasets hereby deposited.
 
@@ -63,7 +63,7 @@ done
 3.2 This step enumerates the vertices describing the solution space of a metabolic network.
 
 ```bash
-input_dir="01_networks/leaks"
+input_dir="networks/leaks"
 output_dir1="path/to/outdir_niche/ref_for_minimo"
 output_dir2="path/to/outdir_niche/aux_for_minimo"
 flux_file1="required/flux_3.12_mod_EnvPropag"
@@ -162,8 +162,7 @@ done
 
 ```bash
 input_dir="path/to/output_minimo"
-growth_dir="path/to/output_minimo/growth"
-
+growth_dir="path/to/output_minimo/growth" # adjust to whatever you name the oudir from the BASE RUN branch
 
 for subdir in $input_dir/*; do
 
@@ -225,8 +224,8 @@ for subdir in $input_dir/*; do
 
                         python scripts/npy_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --depth $depth --month $month --outfile "$outdir/$(basename "$subdir")-M${month}-D${depth}-raw.tsv" #remember to rename after and delete "15OCT26-" or to modify R script from model-met-month-depth to model-date-met-month-depth
 
-                        #if you don't want to compute the whole ocean, you can provide specific geographic corrdinates with: 
-                        #python scripts/npy_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --geo_coords geo_coords_1211.csv --outfile $input_dir/extracted_values_custom_subset.tsv
+                        #if you don't want to compute the whole ocean, you can provide specific coordinates (check required/geo_coords.csv) with: 
+                        #python scripts/npy_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --geo_coords geo_coords.csv --outfile $input_dir/extracted_values_custom_subset.tsv
 
                 done
         done
