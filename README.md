@@ -38,7 +38,7 @@ The workflow has seven stages:
 
 The full pipeline operates on 3,200+ input SBML files, produces 1 Tb of intermediate output and at some point requires up to 256 Gb RAM. No reduced or synthetic dataset is provided, because the analysis is only meaningful when run across the complete ensemble of models and metabolite perturbations; single-model or single-metabolite runs are not representative of the results reported in the manuscript. Reproducing the full workflow therefore requires substantial computational and storage resources, although it is doable with the scripts and datasets hereby deposited.
 
-## Computation of the metabolic niche (stage 3)
+## 3. Computation of the metabolic niche
 
 3.1 This step creates custom flux files for each individual metabolite.
 
@@ -102,7 +102,7 @@ done
 python scripts/plot_polytope_volume.py path/to/file/*.ext 0 1 3 -l required/axis_NPB_013.txt -d path/to/plots/
 ```
 
-## 4. Computation of the convex hull (stage 4)
+## 4. Computation of the convex hull 
 
 This step calculates the volume of the niche.
 
@@ -133,7 +133,7 @@ for subdir in $input_aux/*/; do
 done
 ```
 
-## 5. Environmental propagation (stage 5)
+## 5. Environmental propagation 
 
 This step connects genome-scale metabolic models with an earth-scale system model.
 
@@ -156,7 +156,7 @@ for aux_file in $aux_dir/*.ine; do
 done
 ```
 
-## 6. Ocean-wide projections (stage 6)
+## 6. Ocean-wide projections 
 
 6.1 This step normalizes auxiliary fluxes by growth. Rerunning steps (3), (4), and (5) using the GSMs without leaks is required to avoid potential changes in biomass fluxes coming from the artificial perturbations. The user only needs to follow the "BASE RUN" branch in (3) and (4), and unflag -a in step (5). Note that step (6) is not necessary to execute step (7).
 
@@ -176,7 +176,7 @@ for subdir in $input_dir/*; do
         echo "   > Growth file    = $growth_file"
         echo "   > Auxiliary file = $aux_file"
 
-        python scripts/npy_normalize.py $aux_file --normalize_with $growth_file --outfile $subdir/aux_normalized_by_growth.npy
+        python npy_normalize.py $aux_file --normalize_with $growth_file --outfile $subdir/aux_normalized_by_growth.npy
 
         echo "File saved in $subdir/aux_normalized_by_growth.npy"
 
@@ -191,8 +191,68 @@ input_dir="path/to/output_minimo"
 for subdir in $input_dir/*; do
 
         aux_file=$subdir/aux_normalized_by_growth.npy
-        python transform_npy_files.py $aux_file --outfile $subdir/aux_normalized_pseudolog.npy
+        python transform_files.py $aux_file --outfile $subdir/aux_normalized_pseudolog.npy
 
 done
 ```
 
+## 7. Computing annual DOC
+
+7.1 This step extracts monthly data for three depth layers (5 m, 55 m, 105 m) in tsv format. Note that this step will generate 117,200+ files.
+
+```bash
+input_dir="path/to/output_minimo"
+outdir="path/to/output_minimo/doc_all_tsv"
+
+total_subdirs=$(ls -d $input_dir/* | wc -l)
+
+depths="0 5 10"
+months="0 1 2 3 4 5 6 7 8 9 10 11" 
+
+i=0
+
+for subdir in $input_dir/*; do
+
+        echo "Start:[$(date '+%Y-%m-%d %H:%M:%S')]"
+
+        npy_file=$subdir/auxiliary.npy # these are the raw fluxes, without normalization, independent from step (6)
+
+        mkdir -p $outdir/$(basename "$subdir")
+
+        for month in $months; do
+
+                for depth in $depths; do
+
+                        python scripts/npy_files_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --depth $depth --month $month --outfile "$outdir/$(basename "$subdir")-M${month}-D${depth}-raw.tsv" #remember to rename after and delete "15OCT26-" or to modify R script from model-met-month-depth to model-date-met-month-depth
+
+                        #if you don't want to compute the whole ocean, you can provide specific geographic corrdinates with: 
+                        #python scripts/npy_files_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --geo_coords geo_coords_1211.csv --outfile $input_dir/extracted_values_custom_subset.tsv
+
+                done
+        done
+
+        echo "All slices generated for $subdir !"
+        ((i++))
+        echo "Total npy files processed so far: $i (of $total_subdirs total runs), congrats !"
+
+done
+```
+7.2 This step splits the metabolic data according to chemical lability, sums all comparable metabolites across models per depth layer, computes biomass transforming from cells/mL (see Visintini et al, 2021, DOI: 10.1002/lol2.10188) to cells per grid of 1° × 1° and a layer of 5 m thick, and ultimately converts molecular fluxes (mmol C gDW⁻¹ h⁻¹) into biogeochemical ones (Gt C yr⁻¹). Refer to "Quantifying consumed and produced DOC" in the Methods section of our manuscript for further details.
+
+```bash
+export R_LIBS_USER="path/to/envs/R/lib"
+#mkdir -p $R_LIBS_USER #this directory may already exists, if not uncomment this line
+
+Rscript -e "install.packages(c('tidyr', 'dplyr', 'vegan'), repos='https://cloud.r-project.org')"
+Rscript -e "
+  if (!require('tidyr') || !require('dplyr') || !require('vegan')) {
+    stop('Some packages failed to install!')
+  } else {
+    cat('All packages installed successfully!\n')
+  }
+"
+
+echo ">>>> Now running R script for computing DOC sums and hotspots on all metabolites"
+echo ">>>> Start:[$(date '+%Y-%m-%d %H:%M:%S')]"
+Rscript --vanilla DOC_allMonths.R
+```
