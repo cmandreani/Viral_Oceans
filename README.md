@@ -4,12 +4,13 @@
 
 **Contact**: constanza.andreani@imev-mer.fr
 
-**Manuscript DOI:** XXXX (to be added upon acceptance)
+**Manuscript DOI:** XXXX (preprint)
+
 **Code DOI:** XXXX (Zenodo, to be added upon acceptance)
 
 If you use this methodology, please cite the manuscript (DOI XXXX) and the archived code (DOI XXXX).
 
-**License:** [MIT](LICENSE) (or whatever you choose)
+**License:** [MIT](LICENSE)
 
 ## Abstract
 
