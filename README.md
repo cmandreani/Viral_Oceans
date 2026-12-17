@@ -28,7 +28,7 @@ The workflow has seven stages:
 
 (4) The V-representation is converted to an H-representation with lrs to compute hypervolumes of (i) and (ii) in parallel.
 
-(5) Regular and auxiliary niches are coupled to Nemo-PISCES via minimo.py (see doi.org/10.5281/zenodo.15047395 for installation), projecting growth and metabolite fluxes across the global ocean with a resolution of 1° × 1° × 31 depth layers × 12 months. This step generates about 1 Tb of data.
+(5) Regular and auxiliary niches are coupled to Nemo-PISCES via minimo.py (see DOI: 10.5281/zenodo.15047395 for installation), projecting growth and metabolite fluxes across the global ocean with a resolution of 1° × 1° × 31 depth layers × 12 months. This step generates about 1 Tb of data.
 
 (6) Ocean-wide projections were plotted applying a pseudo-log transformation on the metabolite fluxes after normalizing them by growth. Given the high-dimensionality of the dataset at this point, we provide as examples "Guanosine" and "Free_fatty_acids" that can be visualized with the Jupyter notebook deposited in metabolites.tar.
 
