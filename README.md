@@ -176,7 +176,7 @@ for subdir in $input_dir/*; do
         echo "   > Growth file    = $growth_file"
         echo "   > Auxiliary file = $aux_file"
 
-        python npy_normalize.py $aux_file --normalize_with $growth_file --outfile $subdir/aux_normalized_by_growth.npy
+        python scripts/npy_normalize.py $aux_file --normalize_with $growth_file --outfile $subdir/aux_normalized_by_growth.npy
 
         echo "File saved in $subdir/aux_normalized_by_growth.npy"
 
@@ -191,7 +191,7 @@ input_dir="path/to/output_minimo"
 for subdir in $input_dir/*; do
 
         aux_file=$subdir/aux_normalized_by_growth.npy
-        python transform_files.py $aux_file --outfile $subdir/aux_normalized_pseudolog.npy
+        python scripts/transform_files.py $aux_file --outfile $subdir/aux_normalized_pseudolog.npy
 
 done
 ```
@@ -223,10 +223,10 @@ for subdir in $input_dir/*; do
 
                 for depth in $depths; do
 
-                        python scripts/npy_files_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --depth $depth --month $month --outfile "$outdir/$(basename "$subdir")-M${month}-D${depth}-raw.tsv" #remember to rename after and delete "15OCT26-" or to modify R script from model-met-month-depth to model-date-met-month-depth
+                        python scripts/npy_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --depth $depth --month $month --outfile "$outdir/$(basename "$subdir")-M${month}-D${depth}-raw.tsv" #remember to rename after and delete "15OCT26-" or to modify R script from model-met-month-depth to model-date-met-month-depth
 
                         #if you don't want to compute the whole ocean, you can provide specific geographic corrdinates with: 
-                        #python scripts/npy_files_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --geo_coords geo_coords_1211.csv --outfile $input_dir/extracted_values_custom_subset.tsv
+                        #python scripts/npy_extract_slice.py $npy_file --nc_file MiNiMo-master/test/diad_T.nc --geo_coords geo_coords_1211.csv --outfile $input_dir/extracted_values_custom_subset.tsv
 
                 done
         done
