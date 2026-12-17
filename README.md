@@ -6,9 +6,9 @@
 
 **Manuscript DOI:** XXXX (preprint)
 
-**Code DOI:** XXXX (Zenodo, to be added upon acceptance)
+**Code DOI:** 10.5281/zenodo.25336495 (Zenodo)
 
-If you use this methodology, please cite the manuscript (DOI XXXX) and the archived code (DOI XXXX).
+If you use this methodology, please cite the manuscript and the archived code.
 
 **License:** [MIT](LICENSE)
 
